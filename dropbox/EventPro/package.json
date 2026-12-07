@@ -1,0 +1,30 @@
+{
+  "name": "eventpro-local",
+  "version": "1.0.0",
+  "private": true,
+  "main": "Server/dist/Server/src/server.js",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && tsc --project ./Server/tsconfig.json",
+    "start": "node Server/dist/Server/src/server.js",
+    "dev": "TS_NODE_TRANSPILE_ONLY=true TS_NODE_PROJECT=Server/tsconfig.json node --loader ts-node/esm Server/src/server.ts",
+    "buildandrun": "npm run build && npm run dev"
+  },
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.8",
+    "express": "^5.2.1",
+    "mongoose": "^8.19.4",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/bootstrap": "^5.2.10",
+    "@types/express": "^5.0.5",
+    "rollup-plugin-sourcemaps": "^0.6.3",
+    "ts-node": "^10.9.2",
+    "typescript": "6.0.3",
+    "vite": "8.0.10",
+    "vite-plugin-checker": "^0.13.0"
+  },
+  "engines": { "node": ">=22.18.0" }
+}

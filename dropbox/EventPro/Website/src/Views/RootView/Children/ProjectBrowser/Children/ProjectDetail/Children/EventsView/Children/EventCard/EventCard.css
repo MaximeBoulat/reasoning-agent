@@ -1,0 +1,40 @@
+.eventTile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 160px;
+}
+
+.eventCard {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    border: 1px solid var(--color-border-gray);
+    border-radius: var(--corner-radius);
+    background-color: white;
+}
+
+.eventCardName {
+    max-width: 160px;
+    font-size: var(--font-size-normal);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.eventCard .trashButton {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--color-delete);
+    background-color: transparent;
+}

@@ -1,0 +1,35 @@
+.eventsView {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.eventsGrid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 20px;
+}
+
+.addEventTile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 160px;
+    height: 160px;
+    border: 2px dashed var(--color-border-gray);
+    border-radius: var(--corner-radius);
+    cursor: pointer;
+}
+
+.addEventTile:hover {
+    background-color: var(--color-highlight-gray);
+}
+
+.addEventTile .addEventIcon {
+    font-size: 40px;
+    line-height: 1;
+    color: #2e8b57;
+}

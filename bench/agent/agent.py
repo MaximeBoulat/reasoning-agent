@@ -7,8 +7,7 @@ from .tools import ProjectTools, SCHEMAS
 
 
 _PROMPT_DIR = Path(__file__).resolve().parent.parent / "SystemPrompt"
-SYSTEM = ((_PROMPT_DIR / "Prompt.md").read_text(encoding="utf-8")
-          + (_PROMPT_DIR / "Example.md").read_text(encoding="utf-8") + "\n")
+SYSTEM = (_PROMPT_DIR / "Prompt.md").read_text(encoding="utf-8")
 
 
 class Agent:
@@ -29,7 +28,7 @@ class Agent:
             body = self.inference.request(payload)
             self.emit("llm_response", step=step, body=body, elapsed_seconds=time.perf_counter() - started)
             turn = self.inference.accept(body)
-            self.emit("assistant_turn", step=step, text=turn.text, reasoning_summaries=turn.reasoning,
+            self.emit("assistant_turn", step=step, text=turn.text, reasoning_details=turn.reasoning,
                       calls=turn.calls, usage=body.get("usage"), finished=turn.finished)
             results = []
             for call in turn.calls:

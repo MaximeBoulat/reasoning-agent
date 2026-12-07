@@ -1,0 +1,345 @@
+
+
+* {
+    box-sizing: border-box;
+}
+
+div {
+    
+}
+
+:root {
+
+    
+    --font-family-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", "Ubuntu", sans-serif;
+    --font-family-prose: Georgia, serif;
+    --font-family-sans: Arial, sans-serif;
+    --font-family-heading: var(--font-family-sans);
+    --font-family-table: var(--font-family-sans);
+    --font-family-monospace: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --color-base: rgb(240, 240, 240);
+    --color-delete: rgb(200, 50, 50);
+    --color-button-gray: rgb(240, 240, 240);
+    --color-highlight-gray: rgb(230, 230, 230);
+    --color-border-gray: rgb(200, 200, 200);
+    --color-text-secondary: #626262;
+    --color-link: #2563eb;
+    --color-action-button: #0D6EFD;
+    --color-action-button-hover: #0b5ed7;
+    --color-action-button-disabled: #a0c3f8;
+
+    --max-width: 1280px;
+
+    --font-size-xs:     0.75rem;
+    --font-size-sm:     0.875rem;
+    --font-size-normal: 1rem;
+    --font-size-lg:     1.125rem;
+    --font-size-xl:     1.25rem;
+    --font-size-2xl:    1.5rem;
+    --font-size-3xl:    1.875rem;
+    --font-size-4xl:    2.25rem;
+
+    --font-weight-xs:       200;
+    --font-weight-sm:       300;
+    --font-weight-normal:   400;
+    --font-weight-lg:       500;
+    --font-weight-xl:       600;
+    --font-weight-2xl:      700;
+
+    --corner-radius: 5px;
+    --corner-radius-2x: 10px;
+    --corner-radius-3x: 15px;
+
+
+}
+
+body {
+    font-family: var(--font-family-ui);
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+}
+
+pre,
+code,
+kbd,
+samp {
+    font-family: var(--font-family-monospace);
+}
+
+html {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+}
+
+.genericStateContainer {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    flex-grow: 1;
+}
+
+.readyStateContainer {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.emptyStateText {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+    font-size: var(--font-size-xl);
+    color: var(--color-border-gray);
+}
+
+.actionButton {
+    padding: 4px 10px;
+    font-size: var(--font-size-normal);
+    color: white;
+    background-color: var(--color-action-button);
+    border-radius: var(--corner-radius);
+    border-width: 0;
+    text-decoration: none;
+}
+
+.actionButton:disabled {
+    background-color: var(--color-action-button-disabled);
+    cursor: not-allowed;
+}
+
+
+.outerSection {
+    display: flex;
+    justify-content: center;
+    padding: 0 24px;
+}
+
+
+.fitContentToPage {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+
+.poweredBy {
+    font-size: 0.4em;
+}
+
+.logoIcon {
+    width: 40px;
+    height: 40px;
+}
+
+.logoTextContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 2px;
+}
+
+.logoText {
+    font-size: 0.5rem;
+    font-family: 'Tachyon', sans-serif;
+    font-weight: var(--font-weight-2xl);
+}
+
+.logoContainer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    color: black;
+}
+
+.logoBox {
+
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.projectBrowser {
+    display: flex;
+    width: 100%;
+
+    height: 100dvh;
+
+}
+
+.projectBrowser .detailPane {
+    flex-basis: 70%;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+
+}
+
+.projectList {
+
+    display: flex;
+
+    flex-basis: 30%;
+
+    flex-direction: column;
+
+}
+
+.projectList .scrollingContainer {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: start;
+
+    overflow-y: auto;
+
+}
+
+.projectList .emptyState {
+    padding: 50px;
+    text-align: center;
+    font-size: var(--font-size-xl);
+    color: var(--color-border-gray);
+}
+
+.projectListHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+
+    padding: 40px 30px 20px;
+
+}
+
+.projectListHeader .projectListTitle {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-2xl);
+}
+
+.projectCell {
+    display: flex;
+    align-items: center;
+    margin: 0 20px;
+    padding: 5px 5px;
+    background-color: white;
+    border-radius: var(--corner-radius);
+    cursor: pointer;
+}
+
+.projectCell .chevron {
+    width: 10px;
+    height: 10px;
+}
+
+.projectCell .projectCellName {
+    flex-grow: 1;
+    padding: 5px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.projectCell:hover {
+    background-color: var(--color-highlight-gray);
+}
+
+.projectCell.selected {
+    background-color: var(--color-highlight-gray);
+}
+
+.tabbedDetailView {
+
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 20px;
+    padding: 20px;
+    min-height: 0;
+
+}
+
+
+.tabbedDetailView .tabbedDetailViewTitle {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-2xl);
+
+}
+
+.tabbedDetailView .tabbedContentContainer {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.tabBar {
+    display: flex;
+
+    border-bottom: 1px solid var(--color-border-gray);
+
+}
+
+.tab {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin: 5px 5px 0;
+    cursor: pointer;
+
+}
+
+.tab .tabTitle {
+
+    padding: 5px 5px 5px;
+    border-radius: var(--corner-radius);
+
+}
+
+.tab .tabTitle:hover,
+.tab .tabTitleSelected {
+    background-color: var(--color-highlight-gray);
+}
+
+.tab .selectionIndicator {
+    height: 2px;
+    background-color: blue;
+}
+
+.resizableDivider {
+    display: flex;
+    width: 2px;
+    background-color: var(--color-border-gray);
+    cursor: col-resize;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.resizableDivider:hover {
+    background-color: blue;
+}
+
+.resizableDivider.dragging {
+    background-color: blue;
+}
+
+.resizableDivider::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -2px;
+    right: -2px;
+    bottom: 0;
+    cursor: col-resize;
+}
+

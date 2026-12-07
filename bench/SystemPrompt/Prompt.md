@@ -25,7 +25,7 @@ Build the diagram using Mermaid stateDiagram-v2 syntax, following these conventi
 - Start with the entry point (`[*]`).
 - Each operational state is one node. Ground every node in what the source code actually implements; do not invent capabilities.
 - The state name should be clearly displayed for each node so that its clear what they are.
-- Node content covers up to three categories, only where applicable: UI Presentation (what is displayed), Operations (actions that change data or system state), Misc (timers etc.).
+- Node content covers up to three categories, only where applicable: UI Presentation (what needs to be displayed), Operations (actions that are available to the user), Misc (timers etc.).
 - Node formatting: `**State name**<br/><br/>**Category**<br/>• capability 1<br/>• capability 2`
   - Use `<br/>` for line breaks within a category.
   - Use `•` for individual capabilities.
@@ -42,9 +42,9 @@ A state that *does* have its own nested state machine (sub-features reachable on
 
 - **Collapsed node** — a normal node, named after the state itself (e.g. `ProjectDetail`), carrying the full metadata block described above. It represents the state before its sub-features are entered.
 - **Exploded node** — a composite state node whose id is the collapsed node's name suffixed with `Exploded` (e.g. `ProjectDetailExploded`). Its own label is the bare word `Exploded` (`ProjectDetailExploded: Exploded`), declared as `state ProjectDetailExploded { ... }` containing the nested state machine.
-- The two nodes are linked by a transition labeled `explode` (e.g. `ProjectDetail --> ProjectDetailExploded: explode`).
+- The two nodes are linked by a transition labeled `explode` (e.g. `ProjectDetail --> ProjectDetailExploded: explode`). The exploded node should not have any outgoing transition.
 - The collapsed and exploded nodes must never share one id — declaring a single node both as a plain metadata node and as `state <same name> { ... }` is invalid.
-- Collapsed/Exploded pairs can only ever have one transition and must not in any way be connected to any other part of the system, it is a simple unidirectional transition between them that represents their logical equivalence in the wider context.
+
 
 
 ## Mermaid character escaping
@@ -66,5 +66,4 @@ Guidelines:
 - Avoid `&` and `#` in label text.
 - Never use a semicolon in a label or transition trigger — use a comma, a period, or `/` instead.
 
-## Worked example
 

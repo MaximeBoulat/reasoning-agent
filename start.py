@@ -1,7 +1,7 @@
 import argparse
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import config
@@ -9,6 +9,7 @@ from bench.agent.agent import Agent, SYSTEM
 from bench.agent.inference import Inference
 from bench.agent.tools import EXCLUDED, ProjectTools
 from bench.log import RunLog, utc_now
+from bench.trace import write_reasoning_trace
 
 TASK = "Begin"
 
@@ -22,7 +23,6 @@ def positive(value: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Start an architecture decomposition run.")
-    parser.add_argument("--provider", choices=config.MODELS, default=config.DEFAULT_PROVIDER)
     parser.add_argument("--model")
     parser.add_argument("--source", type=Path, default=config.SOURCE_DIR)
     parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"], default=config.DEFAULT_EFFORT)
@@ -30,26 +30,26 @@ def main() -> int:
     parser.add_argument("--max-output-tokens", type=positive, default=config.MAX_OUTPUT_TOKENS)
     parser.add_argument("--timeout", type=positive, default=config.REQUEST_TIMEOUT)
     args = parser.parse_args()
-    key_name = f"{args.provider.upper()}_API_KEY"
-    api_key = config.API_KEYS[args.provider]
+    api_key = config.OPENROUTER_API_KEY
     if not api_key:
-        parser.error(f"Set {key_name} in {config.PROJECT_DIR / '.env'} or your environment")
+        parser.error(f"Set OPENROUTER_API_KEY in {config.PROJECT_DIR / '.env'} or your environment")
     source = args.source.resolve()
     if not source.is_dir() or not source.is_relative_to(config.SOURCE_DIR.resolve()):
         parser.error("--source must be a directory inside dropbox/")
     tools = ProjectTools(source)
-    model = args.model or config.MODELS[args.provider]
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    directory = config.OUTPUT_DIR / run_id
+    model = config.MODELS.get(args.model, args.model) if args.model else config.MODELS[config.DEFAULT_MODEL]
+    run_id = f"{datetime.now().astimezone():%Y-%m-%d.%H:%M}.{model.rsplit('/', 1)[-1]}"
+    directory = config.RUNS_DIR / run_id
     directory.mkdir(parents=True, exist_ok=False)
     log = RunLog(directory)
     metadata = {
         "run_id": run_id, "status": "running", "started_at": utc_now(),
-        "provider": args.provider, "model": model, "source": str(source),
+        "provider": "openrouter", "model": model, "source": str(source),
         "effort": args.effort, "max_turns": args.max_turns,
         "max_output_tokens": args.max_output_tokens, "timeout_seconds": args.timeout,
         "task": TASK, "system_prompt": SYSTEM, "excluded_names": sorted(EXCLUDED),
-        "excludes_env_files_and_symlinks": True, "reasoning_capture": "provider summaries",
+        "excludes_env_files_and_symlinks": True,
+        "reasoning_capture": "openrouter reasoning_details (type is reasoning.text, reasoning.summary, or reasoning.encrypted depending on the routed model)",
     }
     log.save("run.json", metadata)
     log.save("file-map.json", {"files": tools.files})
@@ -57,7 +57,7 @@ def main() -> int:
     print(f"Run: {directory}", flush=True)
     exit_code = 0
     try:
-        inference = Inference(args.provider, model, api_key, args.effort, args.max_output_tokens, args.timeout)
+        inference = Inference(model, api_key, args.effort, args.max_output_tokens, args.timeout)
         answer = Agent(inference, tools, log.write, args.max_turns).run(TASK)
         (directory / "answer.md").write_text(answer + "\n", encoding="utf-8")
         blocks = re.findall(r"^```mermaid\s*\n(.*?)^```\s*$", answer, re.MULTILINE | re.DOTALL)
@@ -92,6 +92,10 @@ def main() -> int:
         metadata["ended_at"] = utc_now()
         log.save("run.json", metadata)
         log.write("run_ended", status=metadata["status"])
+        try:
+            write_reasoning_trace(directory)
+        except Exception as trace_exc:
+            print(f"Reasoning trace failed: {trace_exc}", flush=True)
     return exit_code
 
 

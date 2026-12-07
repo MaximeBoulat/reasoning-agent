@@ -1,0 +1,33 @@
+.settingsView {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+    gap: 20px;
+}
+
+.settingsView .settingsSection {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-highlight-gray, #e0e0e0);
+    border-radius: var(--corner-radius, 5px);
+    background-color: white;
+}
+
+.settingsView .settingsSectionHeader {
+    padding: 12px 16px;
+    font-size: var(--font-size-normal);
+    font-weight: var(--font-weight-xl);
+    border-bottom: 1px solid var(--color-highlight-gray, #e0e0e0);
+    background-color: var(--color-base, #f5f5f5);
+}
+
+.settingsView .settingsRow {
+    display: flex;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-highlight-gray, #e0e0e0);
+}
+
+.settingsView .settingsRow:last-child {
+    border-bottom: none;
+}

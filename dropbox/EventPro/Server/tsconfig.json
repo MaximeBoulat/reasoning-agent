@@ -1,0 +1,22 @@
+{
+    "compilerOptions": {
+        // modules
+        "moduleResolution": "nodenext",
+        "esModuleInterop": true,
+        // output configuration
+        "target": "esnext",
+        "module": "nodenext",
+        "rootDir": "..",
+        "outDir": "dist",
+        // type checking rules
+        "forceConsistentCasingInFileNames": true,
+        "strict": true,
+        "strictNullChecks": true,
+        "noImplicitAny": true,
+        "skipLibCheck": true
+    },
+    "include": [
+        "src/**/*.ts",
+        "../Shared/**/*.ts"
+    ]
+}
