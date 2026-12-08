@@ -20,7 +20,7 @@ from pathlib import Path
 
 svg = Path(sys.argv[1]).read_text(encoding="utf-8")
 marks = [(m.start(), m.group(1)) for m in re.finditer(r'class="label" data-id="(edge\d+)"', svg)]
-gold = []
+gold, wrong = [], []
 for index, (position, edge) in enumerate(marks):
     end = marks[index + 1][0] if index + 1 < len(marks) else len(svg)
     for stop in ("</foreignObject>", "</text>"):
@@ -29,7 +29,10 @@ for index, (position, edge) in enumerate(marks):
             end = min(end, found)
     if "✅" in svg[position:end]:
         gold.append(edge)
+    elif "❌" in svg[position:end]:
+        wrong.append(edge)
 css = "".join(f'path[id$="-{edge}"] {{ stroke: #0a9d2a !important; stroke-width: 3px !important; }}\n' for edge in gold)
+css += "".join(f'path[id$="-{edge}"] {{ stroke: #d1242f !important; stroke-width: 2px !important; }}\n' for edge in wrong)
 Path(sys.argv[2]).write_text(css, encoding="utf-8")
 print(Path(sys.argv[1]).stem, "gold edges:", ", ".join(gold) or "none")
 PY

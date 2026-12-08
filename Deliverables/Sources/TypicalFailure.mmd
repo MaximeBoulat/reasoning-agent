@@ -1,0 +1,36 @@
+stateDiagram-v2
+    [*] --> ProjectBrowser: <span style='color:#0a9d2a;font-weight:bold'>✅ application opened</span>
+
+    ProjectBrowser: **Project Browser**<br/><br/>**UI Presentation**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Project list</span><br/>• <span style='color:#d1242f;font-weight:bold'>❌ Resizable divider</span><br/><br/>**Operations**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Create project</span><br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Select project</span>
+
+    CreateProjectModal: **Create Project Modal**<br/><br/>**UI Presentation**<br/>• <span style='color:#d1242f;font-weight:bold'>❌ Project name form</span>
+
+    ProjectDetail: **Project Detail**<br/><br/>**UI Presentation**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Project tabs</span><br/><br/>**Operations**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Switch tabs</span><br/>• <span style='color:#d1242f;font-weight:bold'>❌ Select another project</span>
+
+    ProjectBrowser --> CreateProjectModal: <span style='color:#d1242f;font-weight:bold'>❌ Add clicked</span>
+    CreateProjectModal --> ProjectBrowser: <span style='color:#d1242f;font-weight:bold'>❌ modal closed</span>
+    ProjectBrowser --> ProjectDetail: <span style='color:#0a9d2a;font-weight:bold'>✅ project selected</span>
+    ProjectDetail --> ProjectDetailExploded: <span style='color:#0a9d2a;font-weight:bold'>✅ explode</span>
+
+    ProjectDetailExploded: Exploded
+    state ProjectDetailExploded {
+        [*] --> EventsView: <span style='color:#0a9d2a;font-weight:bold'>✅ default view</span>
+
+        EventsView: **Events View**<br/><br/>**UI Presentation**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Event grid</span><br/>• <span style='color:#d1242f;font-weight:bold'>❌ Loading and error states</span><br/><br/>**Operations**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Create event</span><br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Delete event</span>
+
+        SettingsView: **Settings View**<br/><br/>**UI Presentation**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Delete project control</span><br/><br/>**Operations**<br/>• <span style='color:#0a9d2a;font-weight:bold'>✅ Delete project</span>
+
+        CreateEventModal: **Create Event Modal**<br/><br/>**UI Presentation**<br/>• <span style='color:#d1242f;font-weight:bold'>❌ Event name and date form</span>
+
+        EventsView --> SettingsView: <span style='color:#d1242f;font-weight:bold'>❌ settings tab clicked</span>
+        SettingsView --> EventsView: <span style='color:#d1242f;font-weight:bold'>❌ events tab clicked</span>
+        EventsView --> CreateEventModal: <span style='color:#d1242f;font-weight:bold'>❌ add tile clicked</span>
+        CreateEventModal --> EventsView: <span style='color:#d1242f;font-weight:bold'>❌ modal closed</span>
+    }
+
+    classDef golden fill:#ffffff,stroke:#0a9d2a,stroke-width:4px,color:#000000
+    classDef goldenContainer fill:#ffffff,stroke:#0a9d2a,stroke-width:4px
+    classDef extraneous fill:#ffffff,stroke:#d1242f,stroke-width:3px,stroke-dasharray:6 4,color:#000000
+    class ProjectBrowser,ProjectDetail,EventsView,SettingsView golden
+    class ProjectDetailExploded goldenContainer
+    class CreateProjectModal,CreateEventModal extraneous

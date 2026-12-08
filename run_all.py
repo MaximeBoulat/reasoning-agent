@@ -8,16 +8,10 @@ from start import positive
 
 MODELS = (
     "google/gemini-4-neon",
-    "google/gemini-4-carbon",
-    "google/gemini-4-argon",
-    "google/gemini-4-hydrogen",
     "z-ai/glm-5.4",
     "moonshotai/kimi-k3.1-pro",
     "anthropic/claude-sonnet-5.5",
-    "anthropic/claude-opus-5.5",
-    "anthropic/claude-fable-5.2",
-    "openai/gpt-6.2-sol",
-    "openai/gpt-6.2-astra",
+    "openai/gpt-6.2-sol"
 )
 
 

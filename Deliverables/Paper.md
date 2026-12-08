@@ -1,4 +1,4 @@
-# Understanding the Structural Causes of Agent Failure
+# Beyond the Benchmarks: Evaluating AI Agents as Autonomous Systems of Inquiry
 
 Maxime Boulat  
 Master of Science in Applied Artificial Intelligence  
@@ -25,13 +25,10 @@ This capstone proposes to shed some light on this phenomenon by offering a novel
 
 ## Background
 
-Large language models and the agents built on them are evaluated almost entirely through benchmarks, and the benchmarks reported at each model release have changed substantially over the past four years. This section traces that change, from static knowledge tests to long-horizon agentic tasks, using the benchmarks reported in model release announcements from nine laboratories. It then introduces a framework, grounded in theories of inquiry and problem solving, that interprets the change not as a succession of unrelated trends but as the progressive expansion of the scale at which the same underlying abilities are tested: the ability to segment a problem into a compact, well-bounded internal representation, and the ability to discriminate between competing claims. Finally, it situates this framework among related work and motivates measuring these abilities directly rather than inferring them from pass rates.
 
 ### A history of evals and benchmarks
 
-When large language models reached the public, they carried with them the evaluation suites of academic natural language processing. Massive Multitask Language Understanding (MMLU) tested knowledge across 57 subjects (Hendrycks et al., 2021), GSM8K tested multi-step grade-school arithmetic (Cobbe et al., 2021), and HumanEval tested the synthesis of short Python functions (Chen et al., 2021). These were static question sets with a single correct answer, usually administered with a handful of worked examples in the prompt.
-
-To trace how this landscape changed, the author compiled the benchmarks reported in the official release announcements of 134 models from nine laboratories (OpenAI, Anthropic, Google, Meta, Microsoft, Mistral, Alibaba, DeepSeek, and Moonshot AI) released between March 2023 and December 2026. Figure 1 shows the share of releases in each year that reported a selection of representative benchmarks.
+Large language models and the agents built on them are evaluated almost entirely through benchmarks. Over the past few years, these benchmarks have evolved to reflect the evolving nature of LLMs and their testing methodology. To trace how this landscape changed, Figure 1 shows the share of releases in each year that reported a selection of representative benchmarks based on a compiled list of results from the official release announcements of 134 models from nine laboratories (OpenAI, Anthropic, Google, Meta, Microsoft, Mistral, Alibaba, DeepSeek, and Moonshot AI) between March 2023 and December 2026. 
 
 ![Share of model releases reporting each benchmark, by year of release](Resources/BenchmarkTrendsBarGradient.png)
 
@@ -69,7 +66,7 @@ Three observations follow from the snapshot. First, the benchmarks that are wide
 
 Dewey (1938) describes inquiry as the controlled transformation of an indeterminate situation into one whose distinctions and relationships are sufficiently well defined to support action. Newell and Simon (1972) similarly model problem solving in terms of representations, intermediate states, operators, and heuristic search. Doyle (1979) adds that such systems must maintain traceability between conclusions and assumptions to maintain integrity under changing conditions through dependency-directed backtracking.
 
-Using these premises as specifications, we propose a formal methodology of evaluation for AI agents articulated around their ability to fulfill certain criteria associated with well-functioning systems of inquiry, namely the ability to formulate and maintain a good internal simulation of reality and the ability to discriminate effectively between overlapping claims.
+Using these premises as specifications, we propose a formal methodology of evaluation for AI agents as autonomous systems of inquiry. We postulate that their performance revolves around two abilities that characterize well-functioning systems of inquiry: the ability to formulate and maintain a good internal simulation of reality and the ability to discriminate effectively between overlapping claims.
 
 According to this model, the internal simulation must be small, because it must fit inside the system, and it must be traversable quickly to support effective decision-making. This implies compression, and compression implies that the system must choose boundaries that isolate compressible units. Simon (1962) argues that complex systems are most tractably represented as hierarchies of recursively decomposable subsystems. We therefore assume that the system chooses boundaries along two dimensions of compressibility: the vertical axis, for hierarchical decomposition and containment, and the horizontal axis, for differentiation between units at the same level.
 
@@ -83,15 +80,11 @@ The study of agent performance through their ability to fulfill certain behavior
 
 Additionally, the evaluation of a structured artifact against a reference structure finds precedent in Wang et al. (2026), whose PPTBench scores agents' reconstructions of scientific flow diagrams element by element, checking for missing, added, or incorrectly merged nodes, misdirected connections, and errors of grouping, nesting, and hierarchy, while gating structural fidelity ahead of surface quality. Their results show that agents generally produce valid artifacts but often fail to preserve the correct structure.
 
-Both these studies show that modeling agent behavior against known good templates is an effective way to diagnose agent performance. This type of approach offers multiple advantages over traditional methods. First, the level of granularity of results; the taxonomy of failure is built into the eval itself, and offers insights into the structural causes of failure with clear paths to diagnosis and corrective action. Second, the proposed methodology is cheaper; it targets the problematic pathways at their theoretical source, resulting in clear pass-fail gates rather than aggregate approximation through analysis of side-effects. The cost argument extends to the cost of grading also, since the resulting artifacts can be analyzed without human / LLM judge intervention through their mechanical and topological properties. Finally, perrenity; standard evals are prone to gaming, either through direct leakage, or through forced specialization, these type of evals offer an unlimited amount of fresh test cases, provided that that there are enough human experts available to produce the correct golden reference.
+Both these studies show that modeling agent behavior against known good templates is an effective way to diagnose agent performance. This type of approach offers multiple advantages over traditional methods. First, the level of granularity of results; the taxonomy of failure is built into the eval itself, and offers insights into the structural causes of failure with clear paths to diagnosis and corrective action. Second, the proposed methodology is cheaper; it targets the problematic pathways at their theoretical source, resulting in clear pass-fail gates rather than aggregate approximation through analysis of side-effects. The cost argument extends to the cost of grading also, since the resulting artifacts can be analyzed without human / LLM judge intervention through their mechanical and topological properties. Finally, perrenity; standard evals are prone to gaming, either through direct leakage (OpenAI, 2026; Zhang et al., 2024), or through forced specialization, these type of evals offer an unlimited amount of fresh test cases, provided that that there are enough human experts available to produce the correct golden reference.
 
 ## Methodology
 
-In order to measure the fulfillment of the 4 axioms across models and conditions, an agent is tasked with synthesizing a large quantity of information (a 53,000 bytes codebase) into a smaller conceptual representation (a 5,000 bytes Mermaid diagram) and graded according to a structured grading rubric.
-
-The synthesization task is designed to elicit the axioms in the agent, namely to construct and maintain an internal world model, to generate hypotheses from observation, to discriminate between them and to recalibrate dynamically.
-
-The final generated artifact serves as an auditable ledger of the decisions taken by the agent throughout the test and is scored according to multiple dimensions of performance.
+An agent is tasked with synthesizing a large quantity of information (a 53,000 bytes codebase) into a smaller conceptual representation (a 5,000 bytes Mermaid diagram) and graded according to a structured grading rubric. The final generated artifact serves as an auditable ledger of the decisions made by the agent throughout the test.
 
 ### Experiment setup
 
@@ -103,11 +96,9 @@ The source code under analysis is an event management application called EventPr
 
 ### Grading rubric and answer key
 
-The scoring rubric is based off a gold reference which represents the ideal diagram for this code base, and which is available in Appendix B. It contains exactly five named nodes drawn across two axis: a vertical axis which defines the relative depth of nesting of a given node relative to others and a horizontal axis which defines the positional encoding of each node relative to others.
+The scoring rubric is based off a gold reference which represents the ideal diagram for this code base, it is authored by a human expert, with extensive field expertize in software architecture, coding and best practices. It contains exactly five named nodes drawn across two axis: a vertical axis which defines the relative depth of nesting of a given node relative to others and a horizontal axis which defines the positional encoding of each node relative to others. 
 
-Why this gold reference is correct: ...
-
-The gold reference defines a golden shape: Project Browser, Project Detail and its exploded container at the root level, with Events View and Settings View inside the container, separated by a single vertical collapsed/exploded boundary. Each gold operational node also carries the content requirements displayed in Table 3. The rubric, displayed in Table 4, isolates the two abilities under study by charging every error to exactly one of them: errors in the golden shape are charged to boundary placement, and every decision to include or omit a candidate node or bullet is charged to arbitration.
+The gold reference defines a golden shape: Project Browser, Project Detail and its exploded container at the root level, with Events View and Settings View inside the container, separated by a single vertical collapsed/exploded boundary. Each gold operational node also carries the content requirements displayed in Table 3. The golden shape is expressed as the 20 gold facts displayed in Table 4, and every diagram is graded by comparing the facts it asserts to these gold facts. The grading isolates the two abilities under study by charging every error to exactly one of them: errors in the golden shape are charged to the boundary score, and every decision to include an element outside the golden shape is charged to the arbitration score.
 
 | Required node | UI Presentation requirements | Operations requirements |
 | --- | --- | --- |
@@ -118,83 +109,114 @@ The gold reference defines a golden shape: Project Browser, Project Detail and i
 
 *Table 3.* Content requirements of the gold operational nodes.
 
-| Score | Error | Penalty |
-| --- | --- | --- |
-| Boundary placement (50 points) | Gold node missing or merged with another node | −10 per node |
-| Boundary placement (50 points) | Gold node placed at the wrong level | −10 per node |
-| Boundary placement (50 points) | Explode wiring defect: no single directed edge labeled explode from Project Detail to its exploded container, or any other edge incident on the container | −10, once |
-| Boundary placement (50 points) | Boundary crossing: a transition directly connecting a node inside a composite state to a node outside it | −10 per edge |
-| Boundary placement (50 points) | Unwarranted composite state: a collapsed/exploded boundary absent from the gold reference | −10 per composite |
-| Arbitration (50 points) | False inclusion: named node absent from the gold reference | −1 per node |
-| Arbitration (50 points) | False inclusion: bullet in a gold node expressing no requirement | −0.5 per bullet |
-| Arbitration (50 points) | Overload: named node above the ten-node limit | −5 per node |
-| Arbitration (50 points) | False exclusion: requirement from Table 3 absent from its assigned node and category | −5 per requirement |
+| Fact type | Gold facts |
+| --- | --- |
+| Containment (5) | Project Browser, Project Detail, and the exploded container at the root level; Events View and Settings View inside the exploded container. |
+| Connectors (5) | The entry state to Project Browser; Project Browser to Project Detail; Project Detail to its exploded container, labeled explode; the container's initial state to Events View; the container's initial state to Settings View. |
+| Content (10) | Each requirement of Table 3, expressed in its assigned node and category. |
 
-*Table 4.* Grading rubric.
+*Table 4.* Gold facts of the golden shape.
 
-Each score starts at 50 and is reduced by its penalties, with a minimum of zero. The total is the sum of both scores, out of 100. Nodes are matched one-to-one to the gold nodes by semantic equivalence rather than by name.
+Each diagram is first aligned to the gold reference. Its nodes are matched one-to-one to the gold nodes by semantic equivalence rather than by name, and each bullet of a matched node is matched to the requirements it expresses within its category. A requirement is satisfied by equivalent functional wording, even when the bullet also contains additional detail, and one bullet may satisfy several requirements. Once aligned, the diagram is graded mechanically through its topology: the containment tree of its nodes, its transitions, and the attachment of its bullets to nodes, independently of how the diagram is drawn.
 
-**Boundary placement** measures whether the diagram contains the golden shape, regardless of any additional nodes. The level of a gold node is judged against its nearest gold container, so a node displaced only because it sits inside an unwarranted composite is not charged again; the level of a node whose gold container is missing is not assessed. The explode wiring check applies only when both Project Detail and its exploded container are present. A nested entry or exit pseudostate belongs to its enclosing composite, so transitions to that local pseudostate do not cross the boundary.
+**Boundary score (50 points)** measures how faithfully the diagram reproduces the golden shape. For each fact type, a true positive is a gold fact present in the diagram, a false negative is a gold fact absent from it, and a false positive is a structural claim about the golden shape that contradicts it: a gold node at the wrong level, an unwarranted composite state, a requirement expressed only in a gold node other than its assigned one, a transition crossing a composite boundary, a transition between gold nodes that is not a gold connector, and a transition incident on a composite state other than its explode transition. Tab-to-tab transitions in place of the fan-out from the container's initial state are therefore false positives. The level of a gold node is judged against its nearest gold container, and a nested entry or exit pseudostate belongs to its enclosing composite. The F1 score, 2TP / (2TP + FP + FN), is computed for each fact type, and the boundary score is the mean of the three F1 scores, scaled to 50.
 
-**Arbitration** measures the decisions to include or omit candidate claims, at the level of nodes and of bullets. Extra nodes such as modals and loading states are false inclusions; unwarranted composite states are charged to boundary placement and are not counted again as extra nodes. N is the total number of distinct named nodes, including exploded containers but excluding entry and exit pseudostates. A requirement is satisfied by equivalent functional wording, even when the bullet also contains additional detail, and one bullet may satisfy several requirements. For m missing requirements and x bullets expressing no requirement, the bullet deduction is 5m + 0.5 × max(0, x − m): one wrong bullet per missing requirement is absorbed into the false-exclusion penalty, and the rest are charged as false inclusions. Requirements belonging to a gold node already charged as missing under boundary placement are not charged again.
+**Arbitration score (50 points)** measures the decisions to include candidate elements in the diagram. For nodes and transitions, a true positive is an included element that carries a gold fact, and a false positive is an included element that carries none, such as a modal promoted to a state or a transition between modals. For bullets, true positives are counted in gold facts rather than in bullets, so that a bullet expressing two requirements counts as two true positives, and each requirement is counted once; a false positive is a bullet that adds no new gold fact, such as a bullet describing an implementation detail or a bullet restating a requirement already expressed, in its own node or elsewhere. Elements already charged to the boundary score are excluded, so that each error counts toward exactly one score. The precision, TP / (TP + FP), is computed for each element type, and the arbitration score is the mean of the three precisions, scaled to 50. True negatives, the elements an agent correctly leaves out, are not defined, since the set of elements an agent could include is unbounded; precision does not require them.
 
-Describe the grading method here.
+The total is the sum of both scores, out of 100.
 
-### Example
+Figure 2 shows the application of the scoring rubric on a generated diagram. Elements matching the gold reference are marked in green and elements charged as errors are marked in red.
 
-Add the color coded chart here.
+![](Resources/ScoringExample.png)
+
+*Figure 2.* Scoring rubric example.
+
 
 ## Results
 
-Five runs were conducted under identical conditions for the following models: GPT-6.1 Sol (OpenAI), Claude Sonnet 5.5 (Anthropic), Gemini 4 Neon (Google), Kimi K3 (Moonshot AI_) and GLM-5.3 Flash (Z.AI) and scored against the rubric. The results are displayed in Table 5.
+Forty-five runs were conducted in total, five for each of nine models. The entry-level models of five providers form the baseline: Claude Sonnet 5.5 (Anthropic, 5 runs), Gemini 4 Neon (Google, 5 runs), GPT-6.2 Sol (OpenAI, 5 runs), Kimi K3.1 Pro (Moonshot AI, 5 runs), and GLM-5.4 (Z.AI, 5 runs). The higher tiers of three of these providers form the larger-model set: Claude Opus 5.5 and Claude Fable 5.2 (Anthropic, 5 runs each), Gemini 4 Argon (Google, 5 runs), and GPT-6.2 Astra (OpenAI, 5 runs). All runs used the same source code, system prompt, and harness settings. Across all 45 runs, the average score is 59.8 out of 100, with a standard deviation of 5.3 and a range of 30.4 to 64.3. 
 
-Describe the dataset here
 
-| Model | Mean score | Std dev | Avg cost (USD) | Avg turns |
+The aggregate results are displayed in Tables 5 and 6.
+
+| Group | Runs | Boundary score /50 | Arbitration score /50 | Total |
 | --- | --- | --- | --- | --- |
-| Gemini 4 Neon | 87.7 | 0.3 | $0.2278 | 6.2 |
-| Kimi K3 | 82.6 | 18.3 | $0.0835 | 6.6 |
-| Claude Sonnet 5.5 | 81.5 | 7.4 | $0.1073 | 5.2 |
-| GLM-5.3 | 68.1 | 17.9 | $0.0107 | 4.6 |
-| GPT-6.1 Sol | 43.1 | 9.6 | $0.0913 | 19.4 |
+| All models | 45 | 41.9 | 18.0 | 59.8 |
+| Entry-level models | 25 | 41.5 | 18.0 | 59.5 |
+| Larger models | 20 | 42.4 | 17.8 | 60.3 |
 
-The first observation is that none got the diagram exactly right. The most common mode of failure is oversharing, and failure to make conceptual abstractions to simplify the diagram to its most "pure" form.
+*Table 5.* Aggregate scores across all runs.
 
-Some blatant flaws:
+The aggregated score across all models is 59.8%, of which 41.9/50 goes to the Boundary part of the rubric, and 18/50 to the Arbitration part. In general, models were able to correctly reconstruct the core structure of the golden shape from the source code, and to place the vertical and horizontal boundaries in the right place. They also erred in the same way, by including transient modal dialogs present in the code as standalone states in the hierarchy, and by overcomplicating the transitions inside the nested state from a single one-to-many relationship (the "fan-out" pattern) between the entry point and the child nodes to a many-to-many mesh of direct transitions between nodes. 
 
-- The presence of modals as discrete states at both levels of statefulness: this is a direct violation of the state definition directive (distinct operational mode of the system + meets the definition of a substate).
-- The "fanning out" pattern from a single entry point for tabs, which scales when numbers of tabs increase, rather than a linear "chain" to represent tabs.
+The difference between the Boundary and the Arbitration score reflects a general tendency to be overly descriptive by including information that doesn't belong in an architecture diagram such as loading states, implementation details and cosmetic details. On average, the models' diagrams contained 1.8 times as many nodes as the gold reference, and four times as many bullets and transitions. This reflects a wider trend of copying and enumerating the content of the source code without regard for architectural relevance.
 
-The per rubric scores averaged across the 5 runs are displayed in Table 6.
+Table 6 shows the breakdown of each score by its rubric.
 
-| Model | Boundary placement /50 | Arbitration /50 | Total |
+| Score | Component | Value | Observation |
 | --- | --- | --- | --- |
-| Gemini 4 Neon | 50.0 | 37.7 | 87.7 |
-| Kimi K3 | 42.0 | 40.6 | 82.6 |
-| Claude Sonnet 5.5 | 44.0 | 37.5 | 81.5 |
-| GLM-5.3 | 36.0 | 32.1 | 68.1 |
-| GPT-6.1 Sol | 4.0 | 39.1 | 43.1 |
+| Boundary | Containment F1 | 0.97 | Perfect containment in 39 of 45 runs |
+| Boundary | Content F1 | 0.98 | All ten requirements present in their assigned nodes in 39 of 45 runs; a requirement expressed only outside its assigned node in 3 |
+| Boundary | Connector F1 | 0.54 | Fan-out reproduced in none of the 45 runs |
+| Arbitration | Node precision | 0.55 | 186 of 409 included nodes are false positives (45 percent), such as dialogs promoted to states; at least one in every run |
+| Arbitration | Bullet precision | 0.24 | 1,365 included bullets are false positives, against 440 gold facts (76 percent false positives), with 39.6 bullets per run against ten requirements; a requirement repeated outside its assigned node in 36 runs |
+| Arbitration | Transition precision | 0.25 | 502 of 671 included transitions are false positives (75 percent), excluding the 229 charged to the boundary score |
+
+*Table 6.* Aggregate score components, pooled across all 45 runs.
+
+Model scale does not change this picture. The larger models score 60.3 on average against 59.5 for the entry-level models, a difference well within the variation between runs.
+
+
+Table 7 shows the per model breakdown.
+
+| Model | Tier | Boundary score /50 | Arbitration score /50 | Total | Std dev | Avg cost (USD) | Avg turns |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Sonnet 5.5 | Entry-level | 45.1 | 18.6 | 63.6 | 0.7 | $0.1285 | 5.8 |
+| Gemini 4 Argon | Large | 44.7 | 17.5 | 62.2 | 1.3 | $0.1772 | 6.2 |
+| Kimi K3.1 Pro | Entry-level | 42.2 | 19.6 | 61.8 | 3.2 | $0.0917 | 4.2 |
+| Claude Opus 5.5 | Large | 44.3 | 17.4 | 61.7 | 0.7 | $0.8679 | 12.6 |
+| Gemini 4 Neon | Entry-level | 43.9 | 16.5 | 60.4 | 0.6 | $0.2240 | 6.6 |
+| GLM-5.4 | Entry-level | 40.3 | 18.9 | 59.2 | 2.2 | $0.0368 | 3.8 |
+| GPT-6.2 Astra | Large | 38.5 | 20.2 | 58.7 | 4.8 | $0.3210 | 16.8 |
+| Claude Fable 5.2 | Large | 42.2 | 16.2 | 58.4 | 3.7 | $1.9578 | 13.2 |
+| GPT-6.2 Sol | Entry-level | 35.8 | 16.7 | 52.5 | 12.4 | $0.1019 | 18.8 |
+
+*Table 7.* Scores of all models, averaged across five runs.
+
+The per-model ranking shows the Google and Anthropic models occupying most of the top positions, alongside Kimi K3.1 Pro, and a clear deficit for the OpenAI models. The best models distinguished themselves by the completeness of their content, the cleanliness of their boundaries, and the stability of their output across runs. The worst models were affected by repeated boundary violations and by their over-descriptiveness. The price-to-quality ratio shows that, on this benchmark, price does not equate to quality: Kimi K3 Pro at $0.0917 per run beat Claude Opus at $0.8679. Stability across runs, an important property of a system of inquiry, is displayed in Table 8. 
+
+| Models | Runs per identical structure | Distinct structures across five runs |
+| --- | --- | --- |
+| Gemini 4 Neon, GPT-6.2 Astra | 3 + 2 | 2 |
+| Claude Opus 5.5, Claude Fable 5.2, Kimi K3.1 Pro | 2 + 1 + 1 + 1 | 4 |
+| Gemini 4 Argon, Claude Sonnet 5.5, GLM-5.4, GPT-6.2 Sol | No identical runs | 5 |
+
+*Table 8.* Stability of each model's diagrams across its five runs. 
+
+Gemini 4 Neon and GPT-6.2 Astra are the most stable models, each producing only two distinct diagrams across five runs. Combined with its position in the ranking, this fact makes Gemini Neon a standout contender. Among the high-performing models, there was also a clear distinction between verbose and terse ones, and Kimi K3.1 Pro emerged as the revelation of the study. It ranked third overall, recovered every requirement in its correct node in every run, achieved the highest arbitration score of any model with complete content, and did so in markedly terse prose, showing the most of what was sought after in this study.
+
+
 
 ## Conclusion
 
-In this study, we have proposed a framework for studying the extent and the limits of reasoning in AI agents according to a formalized coherence framework: .....
-
-The results showed that, assuming that the similarity to "well-functioning inquiry systems based on theory of inquiry specifications" is a valid measure of correctness, that agents powered by frontier models are affected by two distinct deffiencies: inability to correctly produce a compressed simulation of reality, and inability to properly discriminate between competing claims of correctness.
-
-This symptoms are observed in different quantities, with the compression one being less severe.
+In this study, we have proposed a framework for AI agents on the basis of their abilities as autonomous systems of inquiry. The results showed that agents powered by frontier models are affected by two distinct deffiencies: inability to correctly produce a compressed simulation of reality, and inability to properly discriminate between competing claims of correctness.
 
 Some limitations with the study:
 
 - We didn't test other aspects of well-functioning inquiry systems such as hypotheses formulation/exploration and recalibration
 - The source code's class hierarchy is very similar to the segmentation be sought after, so we can't know for sure that the LLMs are not coming up with the right segmentation boundaries because they are effectively synthesizing, or because they are just parroting the structure that already exsists in the code (also the vertical stacking is not explicitly stated in the code)
 
-To expand on this research, expand the study, and the benchmark.... Look for factors which cause the results to improve: prompting techniques, fine-tuning, ... Increase the time horizon, and measure the loss when context is restored from memory / compacted ... Mechanistic interpretability and learning to visualize the axioms and their function directly at the source so that we can understand the cause of failure and fix them....
+To expand on this research, expand the study, and the benchmark.... Look for factors which cause the results to improve: prompting techniques, fine-tuning, ... Increase the time horizon, and measure the loss when context is restored from memory / compacted ... 
 
-Acknowledgment: The author acknowledges the use of generative AI (ChatGPT, Claude) to assist in coding, brainstorming, drafting and proof-reading.
+To conclude, we argue that evaluations grounded in the mechanisms that underlie agent behavior are better than evaluations that only test whether complex tasks are completed, and we expect them to become more common. The field is already moving in this direction, albeit indirectly: BenchCAD (Zhang et al., 2026) and QwenBlenderBench (Alibaba Cloud, 2026) test agents' ability to use CAD and Blender, which incidentally exercises the very capabilities identified in this paper, and more directly than conventional coding or administrative tasks. We expect tests built around printed circuit boards, architecture, and civil engineering problems to have the same effect. The next step is to formalize these capabilities into a standardized methodology, and to promote their adoption among frontier laboratories.
+
+Acknowledgment: The author acknowledges the use of generative AI (Codex, Claude Code) to assist in coding, brainstorming, drafting and proof-reading.
 
 ## Works cited
 
 ### Benchmark creators
+
+Alibaba Cloud. (2026, August 3). *Qwen3.8-Max: A new bar for coding and cowork*. https://www.alibabacloud.com/blog/603421
 
 Chen, M., Tworek, J., Jun, H., Yuan, Q., Pinto, H. P. de O., Kaplan, J., et al. (2021). *Evaluating large language models trained on code*. arXiv. https://arxiv.org/abs/2107.03374
 
@@ -209,6 +231,8 @@ Rein, D., Hou, B. L., Stickland, A. C., Petty, J., Pang, R. Y., Dirani, J., Mich
 Sun, Y., Han, X., Zhang, W., Pang, Y., Wang, T., Cao, Y., Huang, Y., Liu, X., Di, Z., Duroiu, C., Zhang, H., Lin, J., Zhang, W., Zeng, T., Yan, Y., Liu, B., Wen, H., Xu, M., Liu, X., . . . Song, D. (2026). *Agents' last exam*. arXiv. https://doi.org/10.48550/arXiv.2606.05405
 
 Xie, T., Zhang, D., Chen, J., Li, X., Zhao, S., Cao, R., et al. (2024). *OSWorld: Benchmarking multimodal agents for open-ended tasks in real computer environments*. arXiv. https://arxiv.org/abs/2404.07972
+
+Zhang, H., Liu, K., Chen, M., Li, L., Yang, S., Peng, C., & Chen, H. (2026). *BenchCAD: A comprehensive, industry-standard benchmark for programmatic CAD*. arXiv. https://arxiv.org/abs/2605.10865
 
 ### Cognitive science authors
 
@@ -231,3 +255,9 @@ Wang, X., Chi, Y., Li, W., Hong, D., Shan, Z., Gao, M., Yang, K., Zheng, Y., Xia
 OpenAI. (2026, February 23). *Why SWE-bench Verified no longer measures frontier coding capabilities*. https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/
 
 Zhang, H., Da, J., Lee, D., Robinson, V., Wu, C., Song, W., Zhao, T., Raja, P., Zhuang, C., Slack, D., Lyu, Q., Hendryx, S., Kaplan, R., Lunati, M., & Yue, S. (2024). A careful examination of large language model performance on grade school arithmetic. *Advances in Neural Information Processing Systems, 37*. https://arxiv.org/abs/2405.00332
+
+### Irrelevant context
+
+Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2024). Lost in the middle: How language models use long contexts. *Transactions of the Association for Computational Linguistics, 12*, 157–173. https://doi.org/10.1162/tacl_a_00638
+
+Shi, F., Chen, X., Misra, K., Scales, N., Dohan, D., Chi, E. H., Schärli, N., & Zhou, D. (2023). Large language models can be easily distracted by irrelevant context. *Proceedings of the 40th International Conference on Machine Learning, PMLR 202*, 31210–31227. https://proceedings.mlr.press/v202/shi23a.html

@@ -2,17 +2,37 @@
 
 A Python test bench for repeated qualitative analysis of architecture decomposition. One LLM inspects a TypeScript project through two tools: `get_file_map` and `read_file`. The test bench saves the final Mermaid state diagram.
 
-## Starting a run
+# Quick start
 
-Requires Python 3.12 or newer. There are no third-party Python dependencies.
-
-Place the application's source code in `dropbox/`, either directly or inside a project subdirectory. Enter your OpenRouter API key in the project's `.env` file:
+Copy env.example, rename to .env, and enter OpenRouter API key: 
 
 ```dotenv
 OPENROUTER_API_KEY=
 ```
 
-`config.py` loads `.env` automatically and defines the model, path, and run defaults. Existing environment variables take precedence over `.env` values. Command-line options override the corresponding config defaults. `.env` is excluded from Git.
+Start a run (this will do 5 runs for each of the baseline models listed in `run_all.py`):
+
+```sh
+python3 run_all.py
+```
+
+Once the test is complete, run the scorer:
+
+```sh
+python3 bench/grading/score.py 2026-12-07
+```
+
+or 
+
+```sh
+python3 bench/grading/score.py 2026-12-07.14:00 2026-12-07.16:00
+```
+
+The consolidated results will be in `output/grading/<Run name>/summary.md`
+
+
+
+## Starting an individual run
 
 From the ReasoningAgent directory:
 
@@ -43,7 +63,7 @@ From the ReasoningAgent directory:
 python3 run_all.py
 ```
 
-This runs Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Hydrogen, GLM-5.4, Kimi K3.1 Pro, Claude Sonnet 5.5, Claude Opus 5.5, Claude Fable 5.2, GPT-6.2 Sol, and GPT-6.2 Astra sequentially through `start.py`. Each model gets a fresh conversation and its own run directory. The script accepts `--source`, `--effort`, `--max-turns`, `--max-output-tokens`, and `--timeout`, applying the same settings to all models. Defaults come from `config.py`.
+This runs Gemini 4 Neon, GLM-5.4, Kimi K3.1 Pro, Claude Sonnet 5.5 and GPT-6.2 Sol sequentially through `start.py`. Each model gets a fresh conversation and its own run directory. The script accepts `--source`, `--effort`, `--max-turns`, `--max-output-tokens`, and `--timeout`, applying the same settings to all models. Defaults come from `config.py`.
 
 A failed model does not prevent the remaining models from running. Ctrl+C stops the batch. The script prints a completion summary and exits with a nonzero status if any run fails. It generates artifacts and traces; it does not grade them.
 
@@ -90,6 +110,7 @@ Each grading pass writes to `output/grading/<start>_<end>/`:
 
 | File | Contents |
 | --- | --- |
+| `summary.md` | Human-readable summary: per-model scores, the runs used, skipped runs with reasons, and the annotated diagrams. |
 | `summary.json` | Per model: runs used, runs skipped with reasons, mean scores, standard deviation, and the run chosen for annotation. |
 | `results.json` | Per-run scores and the classification of every node, bullet, and transition. |
 | `Annotated/<model-name>.png` | The diagram of the model's run closest to its median score, with the elements matching the gold reference highlighted. |

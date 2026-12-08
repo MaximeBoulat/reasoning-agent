@@ -39,8 +39,8 @@ PATTERNS = {
     "B2": r"(add|create|new)\b.{0,25}project|click add\b|add button|^add\b|create project|add a project|add or select|select or add|or add\b|click add|, click add|add project",
     "B3": r"select.{0,30}project|project (cell|row)|click a project|select or add|add or select|choose a project",
     "D1": r"\btabs?\b|tab bar",
-    "D2": r"switch.{0,20}tab|(click|select|activate|open) (the )?(event management|project settings)( tab)?|return to event management|tabs? .{0,25}(click|arrow)|click a tab|arrow.{0,20}tab|switch tabs|tab switching|select tabs",
-    "E1": r"event (cards?|grid|list)|events? grid|grid of (event|named)|event-name cards|named event|event name cards|event cards",
+    "D2": r"switch between|switch.{0,20}tab|(click|select|activate|open) (the )?(event management|project settings)( tab)?|return to event management|tabs? .{0,25}(click|arrow)|click a tab|arrow.{0,20}tab|switch tabs|tab switching|select tabs",
+    "E1": r"event-card|event (cards?|grid|list)|events? grid|grid of (event|named)|event-name cards|named event|event name cards|event cards",
     "E2": r"(create|add)\b.{0,25}event|add tile|add-event tile|plus tile|create-event tile|create event|\+ tile|create tile|add event",
     "E3": r"delete.{0,25}event|trash|card delete|delete (on|from) (an |its |a )?(event )?card|delete control|request deletion|delete an event|card.{0,10}delete",
     "S1": r"actions section|settings (panel|section)|delete project (button|control)|delete-project button|destructive",
@@ -115,24 +115,41 @@ def analyze(text):
     placement = {(roles[node], gold_parent(node)) for node in roles}
     placement_counts = (len(placement & GOLD_PLACEMENT), len(placement - GOLD_PLACEMENT) + len(unwarranted), len(GOLD_PLACEMENT - placement))
 
-    content = set()
-    bullet_classes = {}
-    bullet_tp = bullet_fp = misplaced = 0
+    asserted = {}
     for node in nodes:
-        classes = []
+        items = []
         for category, item in bullets(labels.get(node, "")):
             if node in roles and roles[node] != "PDE":
-                facts = {(key, roles[node]) for key in requirements(category, item, roles[node])}
-                content |= facts
-                if facts & GOLD_CONTENT:
-                    bullet_tp += 1
-                    classes.append("TP")
-                elif facts:
-                    misplaced += 1
-                    classes.append("MISPLACED")
-                else:
-                    bullet_fp += 1
-                    classes.append("FP")
+                items.append({(key, roles[node]) for key in requirements(category, item, roles[node])})
+            else:
+                items.append(None)
+        asserted[node] = items
+    present = {fact for items in asserted.values() for facts in items if facts for fact in facts & GOLD_CONTENT}
+    represented = {key for key, _ in present}
+
+    content = set(present)
+    bullet_classes = {}
+    bullet_tp = bullet_fp = misplaced = 0
+    counted = set()
+    for node, items in asserted.items():
+        classes = []
+        for facts in items:
+            wrong = {fact for fact in facts - GOLD_CONTENT if fact[0] not in represented} if facts else set()
+            content |= wrong
+            new = (facts & GOLD_CONTENT) - counted if facts else set()
+            if new:
+                counted |= new
+                bullet_tp += len(new)
+                classes.append("TP")
+            elif facts and facts & GOLD_CONTENT:
+                bullet_fp += 1
+                classes.append("REDUNDANT")
+            elif wrong:
+                misplaced += 1
+                classes.append("MISPLACED")
+            elif facts:
+                bullet_fp += 1
+                classes.append("DUPLICATE")
             else:
                 bullet_fp += 1
                 classes.append("FP")
@@ -257,6 +274,39 @@ def discover(start, end):
     return runs, skipped
 
 
+def summary_markdown(summary):
+    models = summary["models"]
+    graded = sorted((m for m, e in models.items() if e["runs_used"]), key=lambda m: -models[m]["total_mean"])
+    lines = [
+        f"# Grading summary: {summary['start']} to {summary['end']}",
+        "",
+        "| Model | Runs used | Runs skipped | Boundary /50 | Arbitration /50 | Total /100 | Std dev |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for model in graded:
+        e = models[model]
+        lines.append(
+            f"| {model} | {e['runs_used']} | {e['runs_skipped']} | {e['boundary_mean']:.1f} | "
+            f"{e['arbitration_mean']:.1f} | {e['total_mean']:.1f} | {e['total_sd']:.1f} |"
+        )
+    for model in sorted(m for m, e in models.items() if not e["runs_used"]):
+        lines.append(f"| {model} | 0 | {models[model]['runs_skipped']} | | | | |")
+    lines += ["", "## Runs", ""]
+    for model in graded:
+        e = models[model]
+        lines.append(f"**{model}**: {', '.join(e['runs'])}. Annotated: {e['annotated_run']}.")
+        lines.append("")
+    skipped = [(m, s) for m, e in sorted(models.items()) for s in e["skipped"]]
+    if skipped:
+        lines += ["## Skipped runs", "", "| Run | Reason |", "| --- | --- |"]
+        lines += [f"| {s['run']} | {s['reason']} |" for _, s in skipped]
+        lines.append("")
+    lines += ["## Annotated diagrams", ""]
+    for model in graded:
+        lines += [f"### {model}", "", f"![{model}](Annotated/{model}.png)", ""]
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Grade every run in a date or date-time range against the gold reference.")
     parser.add_argument("start", help="YYYY-MM-DD or YYYY-MM-DD.HH:MM")
@@ -319,6 +369,7 @@ def main():
 
     (pass_dir / "results.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
     (pass_dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    (pass_dir / "summary.md").write_text(summary_markdown(summary), encoding="utf-8")
 
     print(f"Grading pass: {pass_dir}")
     for model, entry in summary["models"].items():
