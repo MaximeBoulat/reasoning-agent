@@ -1,6 +1,6 @@
 # ReasoningAgent
 
-A Python test bench for repeated qualitative analysis of architecture decomposition. One LLM inspects a TypeScript project through two tools: `get_file_map` and `read_file`. The test bench saves the final Mermaid state diagram.
+A Python test bench for testing agents from multiple provider on the benchmark outlined in the  [Beyond the Benchmarks: Evaluating AI Agents as Autonomous Systems of Inquiry"](Deliverables/Paper.md) paper. 
 
 # Quick start
 
@@ -10,7 +10,7 @@ Copy env.example, rename to .env, and enter OpenRouter API key:
 OPENROUTER_API_KEY=
 ```
 
-Start a run (this will do 5 runs for each of the baseline models listed in `run_all.py`):
+Start a run (this will do 1 runs for each of the baseline models listed in `run_all.py`):
 
 ```sh
 python3 run_all.py
